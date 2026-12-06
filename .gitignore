@@ -1,0 +1,27 @@
+# R / Perl intermediates
+.Rhistory
+.RData
+*.Rout
+*.swp
+
+# Generated data and figures (large files)
+*.cns
+*.ave
+*.bw
+*.bigWig
+*.wig
+*.png
+*.pdf
+*.svg
+*.tiff
+*.jpeg
+*.jpg
+*.eps
+
+# Keep the example BED data
+!examples/data/*.bed
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~

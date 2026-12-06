@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# phastCons_visualizer: unified command-line entry point.
+# A toolkit for extracting and visualizing phastCons conservation scores
+# around genomic regions.
+set -euo pipefail
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERSION="1.0.0"
+
+usage() {
+  cat <<'EOF'
+phastCons_visualizer - extract and visualize phastCons scores around genomic regions
+
+USAGE
+  phastCons_visualizer <command> [arguments ...]
+
+COMMANDS
+  split      Split a genome-wide phastCons wig/bigWig file into per-chromosome files
+             (wrapper of phastCons_split.pl).
+  extract    Extract flanking phastCons scores for BED regions and write .cns/.ave
+             (wrapper of phastCons_extract.pl).
+  plot       Draw profile / heatmap / integrated figures from .cns or .ave
+             (wrapper of phastCons_plot.R).
+  version    Print version information.
+  help       Show this help message.
+
+EXAMPLES
+  phastCons_visualizer split   hg38.phastCons30way.bw phastCons.hg38
+  phastCons_visualizer extract --flank 5000 --prefix demo demo.bed phastCons.hg38
+  phastCons_visualizer plot    -i demo.cns -p both -o demo.both.png --width 5 --height 12
+
+Run '<command> --help' for full options of each tool.
+EOF
+}
+
+cmd="${1:-}"
+if [ "$#" -gt 0 ]; then shift; fi
+
+case "$cmd" in
+  split)   exec perl   "$HERE/phastCons_split.pl"   "$@" ;;
+  extract) exec perl   "$HERE/phastCons_extract.pl" "$@" ;;
+  plot)    exec Rscript "$HERE/phastCons_plot.R"    "$@" ;;
+  version) echo "phastCons_visualizer $VERSION" ;;
+  help|-h|--help|"") usage ;;
+  *)
+    echo "Unknown command: $cmd" >&2
+    usage >&2
+    exit 1
+    ;;
+esac
